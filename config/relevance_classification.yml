@@ -1,0 +1,32 @@
+input:
+  file: "pubmed_extraction/output/combined_pubmed_results_with_group_key.csv"
+  chunk_size: 20000
+
+output:
+  classified_file: "pubmed_classification/output/classified_pubmed_results.csv"
+  detection_positive_file: "pubmed_classification/output/detection_positive_pubmed_results.csv"
+
+model:
+  dir: "pubmed_classification/model/best_model"
+  max_length: 256
+  batch_size: 16
+  threshold: 0.5
+
+columns:
+  id_col: "pmid"
+  text_col: "abstract"
+  metadata_columns:
+    - "group_key"
+    - "virus_folder"
+    - "pmid"
+    - "title"
+    - "abstract"
+
+labels:
+  - "experimental"
+  - "detection"
+
+filtering:
+  write_detection_positive: true
+  detection_label: "detection"
+  detection_value: 1

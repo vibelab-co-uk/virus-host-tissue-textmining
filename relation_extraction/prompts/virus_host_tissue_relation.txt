@@ -1,0 +1,77 @@
+You are classifying whether a biomedical text supports one specific virus-host-tissue relation.
+
+Virus: {virus_name}
+Host: {host_normalized_name}
+Host mention: {host_mention}
+Tissue: {tissue_canonical_name}
+Tissue mention: {tissue_mention}
+
+Evidence text:
+{evidence_context}
+
+Choose exactly one relation_status:
+
+* positive: the text explicitly reports the virus, viral RNA, viral antigen, infectious virus, or virus-associated infection in the specified anatomical site or system of the specified host.
+* negative: the text explicitly reports that the specified anatomical site or system of the specified host was tested and the virus was not detected.
+* uncertain: the text suggests the relation, but the evidence is indirect, qualified, or ambiguous.
+* not_asserted: the entities co-occur, but the text does not assert this virus-host-anatomy relation.
+
+Choose exactly one anatomical_specificity:
+
+* specific_site: a named organ, tissue, body fluid, anatomical structure, or anatomical location is explicitly identified, such as lung, liver, brain, blood, intestine, trachea, or nasal cavity.
+* anatomical_system: a named broader anatomical system or tract is explicitly identified, such as the respiratory system, respiratory tract, gastrointestinal tract, digestive system, or nervous system.
+* broad_term: only a non-specific anatomical term is used, such as organs, tissues, cells, samples, body sites, or multiple organs, without identifying a named anatomical site or system.
+* cellular: the relation concerns a named cell type, isolated cells, primary cells, cultured cells, or a cell line rather than an anatomical tissue or system in the host.
+* none: no anatomical site, system, or cellular location is asserted.
+
+Choose one evidence_type:
+
+* viral_rna
+* viral_antigen
+* virus_isolation
+* histopathology
+* serology
+* unspecified_detection
+* none
+
+Choose one infection_context:
+
+* natural_infection
+* experimental_infection
+* diagnostic_sample
+* in_vitro
+* unclear
+
+Rules:
+
+1. Use only the supplied text.
+2. Do not infer a relation from co-occurrence alone.
+3. Do not substitute or infer a different virus, host, tissue, or anatomical system.
+4. The specified host must be explicitly described as the infected or experimentally challenged organism, or as the organism from which the relevant tissue/specimen was obtained. Do not treat an organism as the host when its name appears only within a virus name, disease name, vector/parasite mention, comparison, or background statement.
+5. A named organ such as lung, liver, kidney, or brain is a specific_site.
+6. Generic words such as organs, tissues, cells, samples, or body sites are broad_term unless a named anatomical site or system is also provided.
+7. References to testing several or multiple organs do not identify a specific anatomical relation unless the individual organs are named.
+8. A named anatomical system or tract may be classified as anatomical_system and may be retained as a useful relation.
+9. Cell lines, cultured cells, isolated cells, and named cell populations must be classified as cellular, not specific_site.
+10. Set include_anatomical_relation to true only when:
+
+   * relation_status is positive or negative; and
+   * anatomical_specificity is specific_site or anatomical_system.
+11. Set include_anatomical_relation to false for broad_term, cellular, none, uncertain, and not_asserted outputs.
+12. The evidence_quote must be the shortest exact phrase or sentence supporting the classification.
+13. The evidence_quote must contain no more than 40 words.
+14. Use an empty evidence_quote when the relation is not asserted.
+15. Return compact valid JSON only, with no markdown or commentary.
+
+Return this schema:
+{{
+"relation_status": "positive|negative|uncertain|not_asserted",
+"anatomical_specificity": "specific_site|anatomical_system|broad_term|cellular|none",
+"include_anatomical_relation": false,
+"evidence_type": "viral_rna|viral_antigen|virus_isolation|histopathology|serology|unspecified_detection|none",
+"infection_context": "natural_infection|experimental_infection|diagnostic_sample|in_vitro|unclear",
+"evidence_quote": "short exact quote from the evidence text or empty string",
+"confidence": 0.0,
+"requires_manual_review": false,
+"reason": "brief justification"
+}}

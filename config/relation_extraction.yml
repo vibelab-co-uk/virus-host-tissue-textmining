@@ -1,0 +1,135 @@
+input:
+  articles_file: "pubmed_classification/output/detection_positive_pubmed_results.csv"
+  host_mentions_file: "host_classification/output/host_mentions_taxclassified.csv"
+  tissue_mentions_file: "umls_matching/output/03_umls_tissue_systems.csv"
+
+join_keys:
+  - "group_key"
+  - "virus_folder"
+  - "pmid"
+
+columns:
+  article:
+    title: "title"
+    abstract: "abstract"
+    virus_name: "group_key"
+
+  host:
+    mention: "matched_text"
+    normalized_name: "normalized_name"
+    taxid: "taxid"
+    rank: "rank"
+    sentence: "sentence"
+    sentence_index: "sentence_index"
+    classification_status: "classification_status"
+    confidence: "confidence"
+
+  tissue:
+    mention: "entity_text"
+    canonical_name: "canonical_name"
+    sentence: "sentence"
+    sentence_index: null
+    umls_id: "concept_id"
+    uberon_id: "uberon_id"
+    anatomical_system: "sys_name"
+
+candidate_generation:
+  adjacent_sentence_window: 1
+  allow_article_level_fallback: true
+  include_unresolved_hosts: false
+  max_candidates_per_article: 200
+  context_sentence_window: 1
+
+output:
+  candidate_file: "relation_extraction/output/relation_candidates.csv"
+  llm_output_file: "relation_extraction/output/relation_predictions_raw.csv"
+  valid_output_file: "relation_extraction/output/relation_predictions_valid.csv"
+  review_output_file: "relation_extraction/output/relation_predictions_review.csv"
+  invalid_output_file: "relation_extraction/output/relation_predictions_invalid.csv"
+  evaluation_dir: "relation_extraction/output/evaluation"
+
+tokenization:
+  chunk_size: 1000
+  max_input_tokens: 4096
+  parquet_compression: "zstd"
+
+models:
+  qwen:
+    model_id: "Qwen/Qwen3-1.7B"
+    local_model_dir: "models/qwen"
+    tokenized_file: "input/qwen/relation_candidates_tokenized.parquet"
+    output_file: "output/relation_predictions_qwen.csv"
+
+  ministral:
+    model_id: "mistralai/Ministral-3-3B-Instruct-2512"
+    local_model_dir: "models/ministral"
+    tokenized_file: "input/ministral/relation_candidates_tokenized.parquet"
+    output_file: "output/relation_predictions_ministral.csv"
+
+  llama:
+    model_id: "meta-llama/Llama-3.2-3B-Instruct"
+    local_model_dir: "models/llama"
+    tokenized_file: "input/llama/relation_candidates_tokenized.parquet"
+    output_file: "output/relation_predictions_llama.csv"
+
+  phi3:
+    model_id: "microsoft/Phi-3-mini-128k-instruct"
+    local_model_dir: "models/phi3"
+    tokenized_file: "input/phi3/relation_candidates_tokenized.parquet"
+    output_file: "output/relation_predictions_phi3.csv"
+
+  granite:
+    model_id: "ibm-granite/granite-4.2-3b"
+    local_model_dir: "models/granite"
+    tokenized_file: "input/granite/relation_candidates_tokenized.parquet"
+    output_file: "output/relation_predictions_granite.csv"
+
+llm:
+  revision: null
+  device_map: "auto"
+  torch_dtype: "auto"
+  local_files_only: true
+  load_in_4bit: false
+  trust_remote_code: false
+
+  max_new_tokens: 256
+  temperature: 0.0
+  top_p: 1.0
+  repetition_penalty: 1.0
+
+  prompt_file: "relation_extraction/prompts/virus_host_tissue_relation.txt"
+
+  read_batch_size: 128
+  save_every: 20
+
+labels:
+  relation_status:
+    - "positive"
+    - "negative"
+    - "uncertain"
+    - "not_asserted"
+
+  evidence_type:
+    - "viral_rna"
+    - "viral_antigen"
+    - "virus_isolation"
+    - "histopathology"
+    - "serology"
+    - "unspecified_detection"
+    - "none"
+
+  infection_context:
+    - "natural_infection"
+    - "experimental_infection"
+    - "diagnostic_sample"
+    - "in_vitro"
+    - "unclear"
+
+validation:
+  require_quote_for:
+    - "positive"
+    - "negative"
+    - "uncertain"
+  require_quote_in_context: true
+  confidence_min: 0.0
+  confidence_max: 1.0

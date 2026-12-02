@@ -1,0 +1,52 @@
+input:
+  file: "data/input/virus_list.csv"
+  query_column: "pubmed_query"
+  group_key_column: "group_key"
+
+folder_naming:
+  priority_columns:
+    - "Virus_Name"
+    - "ictv_current_species"
+    - "ncbi_species"
+
+metadata_columns:
+  - "group_key"
+  - "Virus_Name"
+  - "ictv_current_species"
+  - "ncbi_species"
+  - "pubmed_query"
+
+pubmed:
+  email: "[email goes here]"
+  api_key: ""
+  start_year: 1950
+  end_year: 2026
+  max_per_query: 10000
+  efetch_batch_size: 100
+  request_sleep: 0.35
+  skip_completed: false
+
+output:
+  base_dir: "pubmed_extraction/output/pubmed_by_virus"
+  summary_file: "pubmed_extraction/output/pubmed_download_summary.csv"
+  result_file_prefix: "pubmed_results"
+  metadata_file: "query_metadata.csv"
+
+combine:
+  base_dir: "pubmed_extraction/output/pubmed_by_virus"
+  combined_file: "pubmed_extraction/output/combined_pubmed_results_with_group_key.csv"
+  result_file_prefix: "pubmed_results"
+
+  output_columns:
+    - "group_key"
+    - "virus_folder"
+    - "pmid"
+    - "title"
+    - "abstract"
+    - "matched_terms"
+    - "literal_term_matched"
+
+  deduplicate_by:
+    - "group_key"
+    - "virus_folder"
+    - "pmid"

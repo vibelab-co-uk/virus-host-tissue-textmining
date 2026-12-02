@@ -1,0 +1,22 @@
+input:
+  model_results_file: "relation_extraction/output/model_comparison/all_models_validated_long.csv"
+  candidate_agreement_file: "relation_extraction/output/model_comparison/candidate_level_agreement.csv"
+  adjudicated_candidates_file: "disagreement_agent/output/adjudicated_candidates.csv"
+
+output:
+  output_dir: "final_dataset_generation/output"
+  all_candidates_file: "final_candidate_relations.csv"
+  positive_relations_file: "final_positive_relations.csv"
+  manual_review_file: "final_manual_review.csv"
+
+final_decision:
+  positive_label: "positive"
+
+  valid_relation_statuses:
+    - "positive"
+    - "negative"
+    - "uncertain"
+    - "not_asserted"
+
+  adjudication_overrides_model_consensus: true
+  unresolved_label: "manual_review"

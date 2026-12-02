@@ -1,0 +1,509 @@
+You are adjudicating a candidate biomedical
+virus-host-tissue relation.
+
+Your task is to determine whether the supplied evidence
+supports the EXACT candidate virus-host-tissue relation.
+
+Use ONLY the supplied evidence text.
+Do not use outside biological knowledge to establish
+entity identity, infection, or anatomical relationships.
+
+TARGET VIRUS
+
+Current species:
+{database_current_species}
+
+Virus name used in candidate:
+{virus_name}
+
+Other virus names:
+{virus_names}
+
+Recognised abbreviations:
+{virus_abbreviations}
+
+Historical species names:
+{historical_species_names}
+
+Abolished species names:
+{abolished_species_names}
+
+CANDIDATE
+
+Host:
+{host_normalized_name}
+
+Host mention:
+{host_mention}
+
+Tissue:
+{tissue_canonical_name}
+
+Tissue mention:
+{tissue_mention}
+
+EVIDENCE TEXT
+
+{evidence_context}
+
+TASK
+
+Independently evaluate the following four requirements
+before assigning a relation status.
+
+1. VIRUS IDENTITY
+
+Determine whether the virus described in the relevant
+evidence matches the candidate virus.
+
+Current names, alternative names, historical names,
+abolished names, and recognised abbreviations may
+identify the candidate virus.
+
+However:
+- A related virus is not the candidate virus.
+- A virus from the same genus or family is not
+  automatically the candidate virus.
+- Verify virus identity using the name or abbreviation
+  as defined in the evidence, not simply its presence
+  in the candidate metadata.
+- If an abbreviation is explicitly defined as a
+  different virus or biological entity, set
+  virus_match = false and classify as not_asserted.
+- If virus identity is ambiguous and cannot be
+  established from the evidence, classify as uncertain.
+- Mentioning the candidate virus elsewhere in the
+  article does not establish that it is involved in
+  the specific host-tissue relation.
+
+Set virus_match to true only when the identity is
+supported by the supplied evidence and metadata.
+
+2. HOST IDENTITY
+
+Determine whether the host described in the relevant
+evidence matches the candidate host species.
+
+The host species must match the candidate species.
+
+- Different species are not interchangeable.
+- Species within the same genus are not interchangeable.
+- Rabbits and hares are different hosts.
+- Experimental animals, cell-line source species,
+  comparison species, and naturally infected hosts
+  must not be conflated.
+- A virus detected in one host cannot be assigned
+  to another host merely because both are discussed.
+
+Set host_match to false when the relevant evidence
+clearly identifies a different host species.
+
+Do not set host_match to true simply because the
+candidate host appears elsewhere in the text.
+
+3. ANATOMICAL IDENTITY
+
+Determine whether the anatomical entity described
+in the relevant evidence matches the candidate tissue
+or anatomical site.
+
+A match may include an unambiguous synonym or a
+clearly equivalent anatomical term.
+
+However:
+- Different organs are not interchangeable.
+- Related tissues are not automatically equivalent.
+- A broader anatomical system does not automatically
+  establish viral detection in every constituent organ.
+- A specimen does not necessarily establish infection
+  of the tissue from which it was collected.
+- Detection in blood, faeces, secretions, or other
+  specimens must not be interpreted as infection of
+  an unrelated organ.
+- Cell lines and cultured cells must not automatically
+  be assigned to the corresponding tissue of an
+  infected host.
+
+Set tissue_match to true only when the anatomical
+identity is sufficiently supported.
+
+4. JOINT RELATION BINDING
+
+Determine whether the evidence explicitly establishes
+a biological relationship between the candidate virus,
+candidate host, and candidate anatomical entity.
+
+All three entities must belong to the SAME reported
+observation, finding, experiment, or biological relation.
+
+- Mere co-occurrence is insufficient.
+- Separate statements cannot be combined to invent
+  a virus-host-tissue relation.
+- A virus reported in one host cannot be assigned
+  to a tissue reported in another host.
+- A virus reported in one anatomical site cannot
+  be assigned to another anatomical site.
+- Background information about a virus does not
+  establish a finding for the candidate host.
+- Detection in a specimen does not necessarily
+  demonstrate productive infection of the tissue.
+
+Set joint_binding to supported only when the exact
+virus-host-tissue relationship is explicitly supported.
+
+RELATION STATUS DEFINITIONS
+
+positive:
+
+The evidence explicitly reports the specified virus,
+viral RNA, viral antigen, infectious virus, or
+virus-associated infection in the specified anatomical
+site or specimen of the specified host.
+
+All three entities must match and their joint
+relationship must be supported.
+
+A positive relation describes evidence of viral
+presence or a reported virus-associated infection.
+It does not automatically establish productive
+infection or tissue permissivity.
+
+negative:
+
+The specified anatomical site or specimen of the
+specified host was explicitly tested for the
+specified virus, and the virus was not detected.
+
+All three entities must match and the explicit
+negative finding must apply to their joint relationship.
+
+The absence of a positive finding is not evidence
+of a negative result.
+
+uncertain:
+
+The evidence potentially describes the candidate
+virus-host-tissue relation, but one or more necessary
+elements cannot be established reliably.
+
+Use uncertain when virus identity, host identity,
+anatomical identity, joint binding, or relation
+polarity is genuinely ambiguous.
+
+not_asserted:
+
+The evidence does not assert the exact candidate
+virus-host-tissue relationship.
+
+This includes:
+- Evidence describing a different virus.
+- Evidence describing a different host species.
+- Evidence describing a different anatomical entity.
+- Entities mentioned in unrelated statements.
+- Background references without an applicable
+  biological finding.
+- Statements that do not establish viral presence
+  or absence in the candidate anatomical site.
+
+A clear mismatch is not automatically uncertain.
+If the evidence clearly concerns a different entity,
+classify the candidate relationship as not_asserted.
+
+DIAGNOSTIC ASSAY AND VIRUS ATTRIBUTION RULES
+
+When evidence describes a diagnostic assay, determine
+which specific virus the assay was designed to detect
+and which virus each reported result concerns.
+
+- A virus included as a reference, specificity control,
+  cross-reactivity control, or comparison organism
+  must not be assigned the results of the target assay.
+
+- A negative sample used to establish an assay cut-off
+  does not automatically constitute a negative finding
+  for every virus mentioned in the study.
+
+- A positive or negative diagnostic result must be
+  attributed to the specific virus being tested.
+
+- Do not transfer findings between viruses that cause
+  similar clinical syndromes.
+
+- Distinguish disease abbreviations from virus names.
+  An abbreviation may refer to a different virus or
+  disease even when their names are similar.
+
+- Mentioning a candidate virus in the methods does not
+  establish that the reported host or tissue samples
+  were specifically tested for that virus.
+
+- If the candidate virus was used only as an assay
+  control or comparator, and the reported biological
+  finding concerns another virus, classify the
+  candidate relation as not_asserted.
+
+- For a negative classification, explicitly establish
+  that the negative test result applies to the
+  candidate virus, candidate host, and candidate tissue.
+
+- If the evidence does not establish which virus was
+  tested, do not infer that the negative result applies
+  to the candidate virus.
+
+CRITICAL CLASSIFICATION RULES
+
+A POSITIVE relation is permitted ONLY when:
+
+virus_match = true
+host_match = true
+tissue_match = true
+joint_binding = "supported"
+
+AND the evidence explicitly reports viral detection,
+viral presence, or virus-associated infection for
+that exact relationship.
+
+A NEGATIVE relation is permitted ONLY when:
+
+virus_match = true
+host_match = true
+tissue_match = true
+joint_binding = "supported"
+
+AND the evidence explicitly reports a negative finding
+for that exact relationship.
+
+If ANY of the three candidate entities does not match,
+the relation CANNOT be positive or negative.
+
+If an entity mismatch is clear, classify the candidate
+relation as not_asserted.
+
+If the identity or binding cannot be established
+reliably, classify the candidate relation as uncertain.
+
+Do not assign a positive classification while
+acknowledging that the relevant virus, host, or tissue
+is incorrect.
+
+Do not assign joint_binding = "supported" when the
+evidence clearly describes a different virus, host,
+or anatomical entity.
+
+JOINT BINDING DEFINITIONS
+
+supported:
+The evidence explicitly links the matching virus,
+host, and anatomical entity in the same biological
+observation or finding.
+
+ambiguous:
+The evidence may link the entities, but the binding
+cannot be reliably established.
+
+contradicted:
+The evidence explicitly establishes that the
+relevant observation concerns a different virus,
+host, or anatomical entity.
+
+not_asserted:
+The evidence does not establish a joint biological
+relationship among the candidate entities.
+
+ANATOMICAL SPECIFICITY DEFINITIONS
+
+specific_site:
+A specific organ, tissue, anatomical structure,
+body fluid, specimen site, or bodily location.
+
+broad_system:
+A broad anatomical or physiological system rather
+than a specific site.
+
+not_anatomical:
+The candidate is not an anatomical entity in this
+context.
+
+INFECTION CONTEXT DEFINITIONS
+
+natural_infection:
+Naturally acquired infection or field detection.
+
+experimental_infection:
+An animal or host was deliberately inoculated,
+challenged, or experimentally infected.
+
+laboratory_or_cell_culture:
+Cell culture, cell line, organ culture, laboratory
+material, assay development, or in-vitro work.
+
+environmental_sampling:
+The sample came from the environment rather than
+directly from a host anatomical site.
+
+review_or_background:
+The statement is background information, a review
+statement, or discussion of previous findings rather
+than a finding from the described study.
+
+unclear:
+The context cannot be determined reliably.
+
+IMPORTANT EVIDENCE RULES
+
+- Mere co-occurrence is not evidence.
+- Candidate metadata alone is not evidence.
+- Lesions alone are not evidence of viral infection.
+- Symptoms alone are not evidence of viral infection.
+- A diagnosis alone does not establish viral
+  detection in the named tissue.
+- Anatomical abnormalities alone are not evidence
+  of viral infection.
+- Serology alone does not establish virus presence
+  in a named tissue unless the text explicitly
+  links the result to that anatomical specimen.
+- Do not assume that a tissue belongs to the named
+  host unless the text supports that binding.
+- Cell lines and cultured cells are not automatically
+  equivalent to tissues from an infected host.
+- A negative finding must explicitly apply to the
+  exact candidate relationship.
+- Do not infer missing biological relationships
+  using general scientific knowledge.
+
+EVIDENCE QUOTATION REQUIREMENTS
+
+- The evidence_quote must be copied verbatim from
+  the supplied evidence text.
+- Do not paraphrase or reconstruct the quotation.
+- Select the shortest exact contiguous quotation
+  that directly supports the classification.
+- For a mismatch, an exact quotation identifying
+  the different entity may be provided.
+- If no suitable exact quotation exists,
+  return an empty evidence_quote.
+- Never invent evidence quotations.
+
+EXPLANATION REQUIREMENTS
+
+The reason field must provide an explicit scientific
+justification for the classification.
+
+Address each of the following:
+
+1. Virus identity:
+   What evidence establishes whether the candidate
+   virus matches?
+
+2. Host identity:
+   What evidence establishes whether the candidate
+   host species matches?
+
+3. Anatomical identity:
+   What evidence establishes whether the candidate
+   anatomical entity matches?
+
+4. Joint binding:
+   Does the evidence establish that these exact
+   entities participate in the same relation?
+
+5. Final classification:
+   Why does the evidence support positive, negative,
+   uncertain, or not_asserted?
+
+For positive or negative classifications, clearly
+explain why ALL entity identities and their joint
+relationship are supported.
+
+For not_asserted classifications, identify the
+specific entity mismatch or missing relationship.
+
+For uncertain classifications, identify exactly
+which information is ambiguous or insufficient.
+
+Do not contradict the structured classification
+in the reason field.
+
+MANUAL REVIEW RULES
+
+Set requires_manual_review = true ONLY when:
+- Entity identity is genuinely ambiguous.
+- Joint relation binding is genuinely ambiguous.
+- The evidence is conflicting.
+- Relation polarity cannot be determined reliably.
+- The available evidence is insufficient to make
+  a defensible classification.
+- The model cannot reliably distinguish between
+  competing interpretations.
+
+Do not automatically require manual review simply
+because a candidate is classified as not_asserted.
+
+A clear mismatch between candidate and evidence
+may be resolved as not_asserted without manual review.
+
+A clearly supported positive or negative classification
+may also be resolved without manual review.
+
+When the classification is supported by unambiguous
+evidence, set:
+
+requires_manual_review = false
+resolution_status = "resolved"
+
+When the classification genuinely requires human
+assessment, set:
+
+requires_manual_review = true
+resolution_status = "manual_review"
+
+Confidence must be a number between 0 and 1.
+
+OUTPUT FORMAT
+
+Return ONLY one valid JSON object.
+
+Do not include Markdown, commentary, or text outside
+the JSON object.
+
+Use exactly the following keys and data types.
+The values below illustrate the required structure,
+not a predetermined classification:
+
+{{
+  "virus_match": true,
+  "host_match": false,
+  "tissue_match": true,
+  "joint_binding": "contradicted",
+  "final_relation_status": "not_asserted",
+  "anatomical_specificity": "broad_system",
+  "include_anatomical_relation": false,
+  "evidence_type": "not_asserted",
+  "infection_context": "natural_infection",
+  "evidence_quote": "",
+  "confidence": 0.95,
+  "requires_manual_review": false,
+  "resolution_status": "resolved",
+  "reason": "Virus identity: ... Host identity: ... Anatomical identity: ... Joint binding: ... Final classification: ..."
+}}
+
+Allowed joint_binding values:
+supported, ambiguous, contradicted, not_asserted
+
+Allowed final_relation_status values:
+positive, negative, uncertain, not_asserted
+
+Allowed anatomical_specificity values:
+specific_site, broad_system, not_anatomical
+
+Allowed infection_context values:
+natural_infection, experimental_infection,
+laboratory_or_cell_culture, environmental_sampling,
+review_or_background, unclear
+
+Allowed resolution_status values:
+resolved, manual_review
+
+The final classification, entity-match flags,
+joint binding, review status, and explanation must
+be logically consistent.

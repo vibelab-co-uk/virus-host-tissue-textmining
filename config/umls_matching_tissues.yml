@@ -1,0 +1,105 @@
+input:
+  file: "pubmed_classification/output/detection_positive_pubmed_results.csv"
+
+  text_columns:
+    - "title"
+    - "abstract"
+
+  metadata_columns:
+    - "group_key"
+    - "virus_folder"
+    - "pmid"
+    - "title"
+    - "experimental_pred"
+    - "detection_pred"
+
+abstract_reference:
+  file: "pubmed_classification/output/detection_positive_pubmed_results.csv"
+
+  join_keys:
+    - "group_key"
+    - "virus_folder"
+    - "pmid"
+
+  columns:
+    group_key: "group_key"
+    virus_folder: "virus_folder"
+    pmid: "pmid"
+    title: "title"
+    abstract: "abstract"
+
+umls_extraction:
+  output_file: "umls_matching/output/umls_entities.csv"
+
+  spacy_model: "en_core_sci_lg"
+  linker_name: "umls"
+  abbreviation_detector: true
+  resolve_abbreviations: true
+  batch_size: 10
+  show_only_top: true
+  context_window: 5
+
+tissue_filtering:
+  input_file: "umls_matching/output/umls_entities.csv"
+
+  allowed_tuis:
+    - "T023" # Body Part, Organ, or Organ Component
+    - "T022" # Body System
+    - "T024" # Tissue
+
+  score_threshold: 0.825
+  min_chars: 4
+  min_chars_exceptions_regex: "eye|ear|gut|rib"
+  remove_acronym_only_terms: true
+
+  raw_text_exclusion_regex: "[Bb]ackbone|[Cc]olumn| [Gg]ene|[Cc]ulture|[Hh]elix|^[Bb]ody$|^[Cc]ardiovascular$|^[Vv]essel$|coxA|Koch|sp\\.|^[Tt]ail$|^[Rr]oot$|^[Nn]ode|^[Ll]obe|^[Ll]ayer|^[Cc]hamber|[Ss]train [0-9]|^[Ss]egment$|^[Ss]egments$|^[Cc]rop$|^[Cc]rops$"
+
+  raw_text_exclusion_exceptions_regex: "spinal column|squamocolumnar junction|ciliary process|mastoid process|bony process|joint bursa|carpal bursa|avian crop|crop tissue|renal segment|kidney segment"
+
+  canonical_stopword_regex: "both |entire |structure of | structure$"
+  canonical_exclusion_regex: "vibrissae|horns|hair|^Tooth socket$"
+
+  ambiguous_single_word_terms_regex: "^(segment|segments|crop|crops|strain|strains|culture|cultures|column|columns|root|roots|tail|tails|node|nodes|layer|layers|lobe|lobes|chamber|chambers)$"
+
+  ambiguous_context_keep_regex: "renal|kidney|nephron|lung|pulmonary|bronch|intestinal|gut|crop tissue|avian crop|oesophagus|esophagus|gastric|cardiac|heart|lymph node|lymphatic|liver|hepatic|brain|neural|spleen|splenic"
+
+uberon_mapping:
+  ext_obo: "data/ontology/ext.obo"
+
+  use_exact_ols: false
+  use_nonexact_ols: false
+
+  one_uberon_per_umls: true
+  cache_ols_queries: true
+  ols_cache_file: "umls_matching/cache/ols_uberon_queries.csv"
+
+uberon_systems:
+  uberon_obo: "data/ontology/uberon.obo"
+  anatomical_system_root: "UBERON:0000467"
+
+  collapse_systems: true
+  translation_file: "config/uberon_systems_translations.csv"
+
+  manual_exceptions:
+    - uberon_id: "UBERON:0003668"
+      sys_id: "UBERON:0002204"
+      sys_name: "musculoskeletal system"
+
+    - uberon_id: "UBERON:0001264"
+      sys_id: "UBERON:0000949"
+      sys_name: "endocrine system"
+
+    - uberon_id: "UBERON:0002030"
+      sys_id: "UBERON:0002416"
+      sys_name: "integumental system"
+
+output:
+  directory: "umls_matching/output"
+
+  files:
+    umls_entities: "umls_entities.csv"
+    filtered_tissue_umls: "01_umls_tissue_terms_filtered.csv"
+    excluded_tissue_umls: "01_umls_tissue_terms_excluded.csv"
+    umls_to_uberon_map: "02_umls_to_uberon_map.csv"
+    umls_with_uberon: "02_umls_tissue_terms_uberon.csv"
+    final_tissue_systems: "03_umls_tissue_systems.csv"

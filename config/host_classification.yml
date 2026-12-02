@@ -1,0 +1,172 @@
+input:
+  csv_file: "pubmed_classification/output/detection_positive_pubmed_results.csv"
+  id_column: "pmid"
+  group_columns:
+    - "virus_folder"
+    - "group_key"
+  text_columns:
+    - "title"
+    - "abstract"
+
+output:
+  output_dir: "host_classification/output"
+  mentions_csv: "host_mentions_taxclassified.csv"
+  summary_csv: "host_summary_by_virus.csv"
+  unmatched_csv: "host_mentions_unmatched_taxa.csv"
+  review_csv: "host_mentions_for_manual_review.csv"
+  all_candidates_csv: "host_mentions_all_taxonerd_candidates.csv"
+  excluded_csv: "host_mentions_excluded_nonhost_taxa.csv"
+  pmid_summary_csv: "host_summary_by_pmid.csv"
+
+taxonerd:
+  enabled: true
+  model: "en_ner_eco_md"
+  prefer_gpu: false
+  exclude: []
+  min_chars: 3
+
+taxonomy:
+  enabled: true
+  backend: "ncbi_taxdump"
+  taxdump_dir: "data/host_tax"
+## This whole section is just based off my particular pipeline and validation sets and can be adjusted accordingly 
+  keep_lineages:
+    - "Metazoa"
+    - "Chordata"
+    - "Arthropoda"
+
+  exclude_lineages:
+    - "Viruses"
+    - "Bacteria"
+    - "Archaea"
+    - "Fungi"
+    - "Viridiplantae"
+
+context:
+  high_confidence_terms:
+    - "isolated from"
+    - "detected in"
+    - "identified in"
+    - "found in"
+    - "sampled from"
+    - "collected from"
+    - "recovered from"
+    - "obtained from"
+    - "infection in"
+    - "infected"
+    - "host"
+    - "hosts"
+    - "reservoir"
+    - "reservoirs"
+    - "seropositive"
+    - "antibodies in"
+    - "serological evidence"
+    - "seroepizootiological evidence"
+
+  lower_confidence_terms:
+    - "associated with"
+    - "reported in"
+    - "observed in"
+    - "among"
+    - "from"
+    - "in"
+
+  review_context_terms:
+    - "experimentally infected"
+    - "experimental infection"
+    - "inoculated"
+    - "challenge study"
+    - "animal model"
+    - "laboratory animals"
+    - "mouse model"
+    - "rabbit antiserum"
+    - "monoclonal antibody"
+    - "cell line"
+    - "cell culture"
+    - "Vero cells"
+    - "HEK293"
+    - "MDCK"
+    - "embryonated eggs"
+
+  negative_context_terms:
+    - "not detected"
+    - "no evidence"
+    - "no infection"
+    - "no antibodies"
+    - "antibody raised in"
+    - "used as control"
+
+manual_matching:
+  enabled: true
+  longest_match_only: true
+  case_sensitive: false
+
+  terms:
+    bird:
+      - "wild birds"
+      - "birds"
+      - "bird"
+      - "avian"
+      - "poultry"
+      - "domestic poultry"
+      - "backyard poultry"
+
+    human:
+      - "humans"
+      - "human"
+      - "patients"
+      - "patient"
+      - "child"
+      - "children"
+
+    bat:
+      - "fruit bats"
+      - "fruit bat"
+      - "flying foxes"
+      - "flying fox"
+      - "bats"
+      - "bat"
+
+    livestock:
+      - "pigs"
+      - "pig"
+      - "swine"
+      - "horses"
+      - "horse"
+      - "cattle"
+      - "cow"
+      - "cows"
+      - "sheep"
+      - "goats"
+      - "goat"
+
+    rodent:
+      - "rats"
+      - "rat"
+      - "black rats"
+      - "mice"
+      - "mouse"
+      - "rodents"
+      - "rodent"
+
+    marine_mammal:
+      - "seals"
+      - "seal"
+      - "common seals"
+      - "ringed seals"
+      - "harp seals"
+      - "dolphins"
+      - "dolphin"
+      - "porpoises"
+      - "porpoise"
+      - "whales"
+      - "whale"
+
+    fish:
+      - "fish"
+      - "fishes"
+      - "salmon"
+      - "trout"
+      - "chum salmon"
+      - "pink salmon"
+      - "Pacific salmon"

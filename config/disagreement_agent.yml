@@ -1,0 +1,86 @@
+
+input:
+  all_model_predictions_file: "relation_extraction/output/model_comparison/all_models_validated_long.csv"
+  virus_query_file: "disagreement_agent/input/Virus_query_list.csv"
+
+output:
+  disagreement_file: "disagreement_agent/disagreement_candidates.csv"
+  chunks_dir: "disagreement_agent/output/chunks"
+  chunk_prefix: "adjudicated_gemma4"
+  adjudicated_file: "disagreement_agent/output/adjudicated_candidates.csv"
+  resolved_file: "disagreement_agent/output/adjudicated_resolved.csv"
+  manual_review_file: "disagreement_agent/output/adjudicated_manual_review.csv"
+  summary_file: "disagreement_agent/output/adjudication_summary.csv"
+
+disagreement:
+  min_models_with_prediction: 2
+  min_unique_relation_labels: 2
+  min_disagreeing_models: 2
+  relation_labels:
+    - "positive"
+    - "negative"
+    - "uncertain"
+    - "not_asserted"
+
+processing:
+  memory_limit: "8GB"
+  threads: 4
+  work_dir: null
+
+model:
+  model_id: "google/gemma-4-E4B-it"
+  local_model_dir: "models/gemma4_e4b"
+  revision: null
+  device_map: "auto"
+  torch_dtype: "bfloat16"
+  local_files_only: true
+
+  max_new_tokens: 512
+  max_input_tokens: 8192
+  temperature: 0.0
+  repetition_penalty: 1.0
+  enable_thinking: false
+
+agent:
+  prompt_file: "disagreement_agent/prompts/disagreement_agent.txt"
+
+labels:
+  entity_binding:
+    - "supported"
+    - "ambiguous"
+    - "contradicted"
+    - "not_asserted"
+
+  anatomical_specificity:
+    - "specific_site"
+    - "broad_system"
+    - "not_anatomical"
+
+  relation_status:
+    - "positive"
+    - "negative"
+    - "uncertain"
+    - "not_asserted"
+
+  infection_context:
+    - "natural_infection"
+    - "experimental_infection"
+    - "laboratory_or_cell_culture"
+    - "environmental_sampling"
+    - "review_or_background"
+    - "unclear"
+
+  resolution_status:
+    - "resolved"
+    - "manual_review"
+
+validation:
+  require_quote_in_context: true
+  confidence_min: 0.0
+  confidence_max: 1.0
+  invalid_output_action: "manual_review"
+
+runtime:
+  chunk_size: 1000
+  save_every: 10
+  resume: false
